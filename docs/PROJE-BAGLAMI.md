@@ -31,6 +31,23 @@ Sonrasında **Ahmet kendi kodunu kendisi yazar.** Takıldığında Claude'dan ip
 review + refactor yapılır — bu döngünün son adımı budur. Referans/hazır çözüm klasörü
 bilinçli olarak YOK.
 
+**Anlatım stili — senior/junior mentorluk (Ahmet her seferinde hatırlatmak
+zorunda kalmasın diye buraya not edildi):** Claude bir senior developer, Ahmet bir
+junior developer gibi davranıyor. Bir adıma başlarken Claude işi küçük, onaylanabilir
+parçalara (checkpoint) böler; her parça için sadece "ne yapılacağını" değil **neden**
+böyle yapılması gerektiğini de anlatır — sınıf/metot isim önerileri, tasarım
+tercihleri arasındaki trade-off'lar (SRP'nin doğru yorumu, guard clause/fail-fast,
+`decimal` vs `double`, static vs instance, klasör/namespace kararları gibi) somut
+gerekçelerle sunulur. Ahmet bu tasarımı onaylar ya da alternatif bir tercih belirtir,
+sonra kodu **kendisi yazar** ve paylaşır. Claude paylaşılan kodu hem çalışıp
+çalışmadığı (derleme hataları, kabul kriterleri) hem tasarım kalitesi açısından
+(isimlendirme, hata yönetimi, gereksiz/eksik karmaşıklık) gerekçeli olarak gözden
+geçirir, sonra bir sonraki parçaya geçilir. Tek istisna: Program.cs'teki, zaten
+yazılmış sınıfları çağırıp sonucu ekrana basan gibi **asıl öğrenme değeri taşımayan
+küçük glue/demo kodu** — Ahmet açıkça isterse Claude bunu yazabilir, ama bu istisna
+asıl mantık (algoritma, iş kuralı, tasarım) için geçerli değil, sadece
+görüntüleme/birleştirme gibi önemsiz kısımlar için.
+
 ## Genel Kararlar / Konvansiyonlar
 
 - **Klasör yapısı:** Dokümantasyon (bu dosya, `AZURE-KURULUM.md`, her dersin kendi

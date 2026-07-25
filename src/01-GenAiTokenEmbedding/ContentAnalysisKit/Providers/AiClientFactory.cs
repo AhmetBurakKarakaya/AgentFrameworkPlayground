@@ -1,6 +1,6 @@
-using System.ClientModel;
 using Azure.AI.OpenAI;
 using Microsoft.Extensions.AI;
+using System.ClientModel;
 
 namespace ContentAnalysisKit.Providers;
 
