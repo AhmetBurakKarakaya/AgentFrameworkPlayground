@@ -4,3 +4,8 @@ obj/
 riderModule.iml
 /_ReSharper.Caches/
 .vs/
+*.user
+*.suo
+*.DotSettings.user
+TestResults/
+*.log
