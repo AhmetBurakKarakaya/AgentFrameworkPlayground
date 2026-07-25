@@ -38,7 +38,7 @@ bir git branch'i açılarak başlanıyor.
 | # | Konu | Senaryo | Proje Tipi | Durum |
 |---|------|---------|------------|-------|
 | [01](docs/01-GenAiTokenEmbedding/README.md) · [yönlendirme](docs/01-GenAiTokenEmbedding/REQUIRED.md) | GenAI, Token, Embedding temelleri | İçerik Analiz Kiti — token/maliyet tahmini + embedding benzerlik arama + sağlayıcı bağımsız sağlık kontrolü | Konsol | Tamamlandı — code review yapıldı, `master`'a merge edildi |
-| 02 | Agent'ın 3 sütunu, ReAct, prompt teknikleri | Toplantı Notu → Aksiyon Maddesi Ajanı | Konsol | Devam ediyor — branch `02-agent-fundamentals-react` |
+| [02](src/02-AgentFundamentalsReAct/ActionItemAgent/README.md) | Agent'ın 3 sütunu, ReAct, prompt teknikleri | Toplantı Notu → Aksiyon Maddesi Ajanı — ekip dizini + göreli tarih araçlarıyla ReAct döngüsü | Konsol | Tamamlandı — code review yapıldı |
 | 03 | IChatClient derinlemesine, streaming, tool calling, structured output, minimal API | Müşteri Yorumu Triyaj API'si | Konsol + API | Planlandı |
 | 04 | .NET Aspire, OpenTelemetry, keyed services, native vector, semantic/hybrid search | Akıllı Kitap Öneri Servisi | API | Planlandı |
 | 05 | RRF hybrid search, tool'a dönüştürülmüş servisler, kalıcı chat geçmişi | Kariyer Asistanı Chatbot | API | Planlandı |

@@ -12,7 +12,10 @@ internal sealed class ActionItemTools(TeamDirectory directory, DateOnly meetingD
 {
     private IList<AITool>? _tools;
 
-    /// <summary>Metotların şemaya çevrilmiş hali; şema üretimi maliyetli olduğu için bir kez kurulup saklanır.</summary>
+    /// <summary>
+    /// Metotların şemaya çevrilmiş hali; şema üretimi maliyetli olduğu için bir kez kurulup saklanır.
+    /// Değiştirilebilir <c>IList</c> dönmesi bilinçlidir: <c>ChatOptions.Tools</c> bu tipi bekliyor.
+    /// </summary>
     public IList<AITool> All => _tools ??=
     [
         AIFunctionFactory.Create(FindTeamMembers),
