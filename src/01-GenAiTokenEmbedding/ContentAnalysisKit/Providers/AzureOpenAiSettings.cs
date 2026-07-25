@@ -1,3 +1,5 @@
+using System.Text;
+
 namespace ContentAnalysisKit.Providers;
 
 /// <summary>
@@ -29,7 +31,10 @@ internal static class AzureOpenAiDeployments
 /// okuma detayıyla hiç ilgilenmez, hazır ve doğrulanmış bir <see cref="AzureOpenAiSettings"/> alır.
 /// </summary>
 /// <param name="Endpoint">Azure OpenAI kaynağının endpoint URI'si.</param>
-/// <param name="ApiKey">Azure OpenAI kaynağının API anahtarı. Asla loglanmamalı/console'a yazdırılmamalıdır.</param>
+/// <param name="ApiKey">
+/// Azure OpenAI kaynağının API anahtarı. Asla loglanmamalı/console'a yazdırılmamalıdır — bu kural
+/// yoruma bırakılmayıp <see cref="PrintMembers"/> ile tip tarafından zorunlu kılınmıştır.
+/// </param>
 /// <param name="ChatDeployment">Chat işlemleri için kullanılacak deployment adı.</param>
 /// <param name="EmbeddingDeployment">Embedding işlemleri için kullanılacak deployment adı.</param>
 public sealed record AzureOpenAiSettings(
@@ -38,6 +43,26 @@ public sealed record AzureOpenAiSettings(
     string ChatDeployment,
     string EmbeddingDeployment)
 {
+    /// <summary>
+    /// Record'un otomatik ürettiği <see cref="ToString"/> çıktısını daraltır. Varsayılan davranış
+    /// TÜM public property'leri bastığı için <c>Console.WriteLine(settings)</c> gibi masum görünen
+    /// bir satır <see cref="ApiKey"/>'i düz metin olarak ekrana/loga düşürürdü. Bu tanım sayesinde
+    /// sır olan alan çıktıya hiçbir zaman dahil edilmez.
+    /// <para>
+    /// Bu record <c>sealed</c> olduğu için derleyici <c>PrintMembers</c>'ı sanal (virtual) değil
+    /// <c>private</c> üretir — kalıtım söz konusu olmadığından sanal olmasına gerek yoktur. Bu yüzden
+    /// burada <c>protected override</c> değil, aynı imzayla <c>private</c> bir tanım yapılır; aksi
+    /// hâlde derleyici CS8879 ("must be private") hatası verir.
+    /// </para>
+    /// </summary>
+    /// <param name="builder">Record'un <see cref="ToString"/> implementasyonunun sağladığı tampon.</param>
+    /// <returns>Tampona en az bir üye yazıldığını belirtmek için daima <see langword="true"/>.</returns>
+    private bool PrintMembers(StringBuilder builder)
+    {
+        builder.Append($"Endpoint = {Endpoint}, ChatDeployment = {ChatDeployment}, EmbeddingDeployment = {EmbeddingDeployment}");
+        return true;
+    }
+
     /// <summary>
     /// Belirtilen ortam değişkenini okur; tanımlı değilse veya boşsa uygulamayı erken ve anlaşılır
     /// bir hatayla durdurur (fail fast). <see cref="InvalidOperationException"/> kullanılır çünkü
