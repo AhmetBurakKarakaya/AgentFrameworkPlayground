@@ -2,7 +2,7 @@
 
 Ders 1 (`01-GenAiTokenEmbedding`) kapsamında geliştirilen konsol uygulaması. Amaç, Generative AI ile
 çalışırken temel oluşturan üç kavramı — **token/maliyet hesabı**, **provider-agnostic AI istemcisi**
-ve **embedding tabanlı benzerlik araması** — gerçek Azure OpenAI çağrılarıyla uçtan uca deneyimlemek.
+ve **embedding tabanlı benzerlik araması** — gerçek LLM çağrılarıyla uçtan uca deneyimlemek.
 
 Ders dokümanları (konsept anlatımı ve adım adım gereksinimler) için: [`docs/01-GenAiTokenEmbedding/`](../../../docs/01-GenAiTokenEmbedding).
 Bu README, o dokümanlardan farklı olarak **sonuçta ne inşa edildiğini** anlatır.
@@ -24,14 +24,14 @@ Bu README, o dokümanlardan farklı olarak **sonuçta ne inşa edildiğini** anl
 
 1. **TokenCost** — Bir metnin belirli bir model için kaç token'a denk geldiğini ve bunun tahmini USD
    maliyetini hesaplar. Tamamen lokal çalışır, ağ çağrısı gerektirmez.
-2. **Providers** — Azure OpenAI'a bağlanmak için gereken ayarları (endpoint, API key, deployment
+2. **Providers** — AI sağlayıcısına bağlanmak için gereken ayarları (endpoint, API key, model
    isimleri) toplar ve `Microsoft.Extensions.AI` soyutlamalarına (`IChatClient`,
    `IEmbeddingGenerator<,>`) uyan istemciler üretir.
 3. **Similarity** — Bir taslak metni önceden embed edilmiş bir arşivle karşılaştırıp cosine
    similarity'ye göre en alakalı içerikleri bulur.
 
 `Program.cs`, bu üç modülü sırayla çalıştıran dört demo içerir (token/maliyet, chat, embedding,
-similarity search) ve gerçek bir Azure OpenAI kaynağına karşı test edilmiştir.
+similarity search) ve gerçek bir sağlayıcıya (Azure AI Foundry kaynağı) karşı test edilmiştir.
 
 ## Mimari ve klasör yapısı
 
@@ -42,7 +42,7 @@ ContentAnalysisKit/
 │   ├── TokenCounter.cs                 # Token sayımı (Microsoft.ML.Tokenizers)
 │   └── CostEstimator.cs                # Token → USD maliyet hesabı
 ├── Providers/
-│   ├── AzureOpenAiSettings.cs          # EnvVarNames, AzureOpenAiDeployments, AzureOpenAiSettings
+│   ├── AiProviderSettings.cs           # EnvVarNames, AiModels, AiProviderSettings
 │   └── AiClientFactory.cs              # IChatClient / IEmbeddingGenerator üretimi
 └── Similarity/
     ├── Entity.cs                       # ArchiveEntry, SimilarityResult record'ları
@@ -67,12 +67,12 @@ sınıflara bölünmüş halde durur (bkz. [SOLID / SRP kararı](#önemli-tasar�
 
 | Sınıf | Sorumluluk |
 |---|---|
-| `EnvVarNames` | Ortam değişkeni isimlerini (`AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_API_KEY`) sabitler. |
-| `AzureOpenAiDeployments` | Deployment isimlerini (`Chat`, `Embedding`) sabitler. |
-| `AzureOpenAiSettings` | Yukarıdaki ikisini birleştirip `FromEnvironment()` ile doğrulanmış, kullanıma hazır bir ayar nesnesi üretir. Ayrıca `OpenAiV1Endpoint` hesaplanan property'si ile kaynağın OpenAI uyumlu (`/openai/v1/`) adresini verir. |
-| `AiClientFactory` | `AzureOpenAiSettings`'i constructor'dan alır, alttaki `OpenAIClient`'ı bir kez kurar; `CreateChatClient()` ve `CreateEmbeddingGenerator()` ile `Microsoft.Extensions.AI` soyutlamalarını (`IChatClient`, `IEmbeddingGenerator<string, Embedding<float>>`) döner. |
+| `EnvVarNames` | Ortam değişkeni isimlerini (`AI_ENDPOINT`, `AI_API_KEY`) sabitler. |
+| `AiModels` | Model/deployment isimlerini (`Chat`, `Embedding`) sabitler. |
+| `AiProviderSettings` | Yukarıdaki ikisini birleştirip `FromEnvironment()` ile doğrulanmış, kullanıma hazır bir ayar nesnesi üretir. |
+| `AiClientFactory` | `AiProviderSettings`'i constructor'dan alır, alttaki `OpenAIClient`'ı bir kez kurar; `CreateChatClient()` ve `CreateEmbeddingGenerator()` ile `Microsoft.Extensions.AI` soyutlamalarını (`IChatClient`, `IEmbeddingGenerator<string, Embedding<float>>`) döner. |
 
-`AiClientFactory`, kendisine enjekte edilen `AzureOpenAiSettings` dışında hiçbir global/statik
+`AiClientFactory`, kendisine enjekte edilen `AiProviderSettings` dışında hiçbir global/statik
 duruma bağımlı değil — bu, DI container olmadan da constructor injection prensibiyle çalışmanın bir
 örneği (ileriki derslerde ASP.NET Core / .NET Aspire ile gerçek bir DI container'a geçilecek).
 
@@ -86,7 +86,7 @@ duruma bağımlı değil — bu, DI container olmadan da constructor injection p
 | `ArchiveSimilaritySearch` | `EmbedArchiveAsync(texts)` ile bir metin listesini tek bir batch çağrısıyla embed eder; `FindMostSimilarAsync(draftText, archive, topN)` ile taslak metni embed edip arşivdeki her kayıtla karşılaştırır, en yüksek skorlu `topN` sonucu döner. |
 
 `ArchiveSimilaritySearch`, `IEmbeddingGenerator<string, Embedding<float>>` soyutlamasına bağımlı
-(constructor injection) — somut bir Azure OpenAI tipine değil. Bu sayede sağlayıcı değişse (ör.
+(constructor injection) — sağlayıcıya özgü somut bir tipe değil. Bu sayede sağlayıcı değişse (ör.
 OpenAI'a, ya da yerel bir modele) bu sınıfın hiçbir satırı değişmez.
 
 ## Program.cs — demo akışı
@@ -97,7 +97,7 @@ OpenAI'a, ya da yerel bir modele) bu sınıfın hiçbir satırı değişmez.
 1. `RunTokenCostDemo()` — gpt-4o ve gpt-4o-mini için aynı örnek metnin token sayısını ve maliyetini
    karşılaştırır. (Not: iki model de aynı tokenizer ailesini — `o200k_base` — kullandığı için token
    sayıları eşit çıkar; farklılaşan tek şey milyon-token-başına fiyattır.)
-2. `RunChatDemo(factory)` — Azure OpenAI chat deployment'ına bir mesaj gönderip yanıtı yazdırır.
+2. `RunChatDemo(factory)` — yapılandırılmış chat modeline bir mesaj gönderip yanıtı yazdırır.
 3. `RunEmbeddingDemo(factory)` — bir örnek metni embed edip vektör boyutunu (1536,
    `text-embedding-3-small` için beklenen değer) doğrular.
 4. `RunSimilarityDemo(factory)` — dört farklı konuda (uzaktan çalışma, AI/agent, kahve, hibrit
@@ -118,10 +118,10 @@ tekrar kullanılmayan kod parçaları (YAGNI: henüz ihtiyaç olmayan bir soyutl
   sınıf" olarak yorumlandı. Bu yüzden `TokenCounter`/`CostEstimator` ayrı sınıflara bölündü (token
   sayma mantığı ile fiyatlandırma mantığı farklı nedenlerle değişebilir), ama `AiClientFactory`'nin
   iki metodu (`CreateChatClient`/`CreateEmbeddingGenerator`) tek sınıfta kaldı çünkü ikisi de aynı
-  nedenle değişir: Azure OpenAI istemci kurulum detayları.
-- **Env var vs. const ayrımı**: `AZURE_OPENAI_ENDPOINT` ve `AZURE_OPENAI_API_KEY` gibi ortama göre
+  nedenle değişir: AI istemcisinin kurulum detayları.
+- **Env var vs. const ayrımı**: `AI_ENDPOINT` ve `AI_API_KEY` gibi ortama göre
   değişen, gizli (secret) değerler environment variable olarak okunuyor; `gpt-5-mini` gibi projeye
-  özgü, ortamdan bağımsız deployment isimleri ise const olarak sabitlendi. Her ortam değişkenine
+  özgü, ortamdan bağımsız model isimleri ise const olarak sabitlendi. Her ortam değişkenine
   ihtiyaç yok — sadece gerçekten ortama göre değişenler env'den okunuyor.
 - **`Microsoft.Extensions.Configuration` yerine `Environment.GetEnvironmentVariable`**: appsettings.json
   tabanlı katmanlı konfigürasyon modeli bilinçli olarak bu derse eklenmedi; bu konu ileriki derslerde
@@ -144,33 +144,41 @@ tekrar kullanılmayan kod parçaları (YAGNI: henüz ihtiyaç olmayan bir soyutl
 - **Batch embedding çağrısı**: `EmbedArchiveAsync`, arşivdeki her metin için ayrı ayrı
   `GenerateAsync` çağırmak yerine tüm listeyi tek bir `GenerateAsync(IEnumerable<string>)`
   çağrısında gönderiyor — gereksiz ağ round-trip'lerini önlüyor.
-- **Provider-agnostic soyutlamalar**: `AiClientFactory` ve `ArchiveSimilaritySearch`, somut Azure
-  tiplerini değil `Microsoft.Extensions.AI`'ın `IChatClient`/`IEmbeddingGenerator<,>`
+- **Provider-agnostic soyutlamalar**: `AiClientFactory` ve `ArchiveSimilaritySearch`, sağlayıcıya
+  özgü somut tipleri değil `Microsoft.Extensions.AI`'ın `IChatClient`/`IEmbeddingGenerator<,>`
   soyutlamalarını kullanıyor — sağlayıcı (Azure/OpenAI/başka) değişse bile tüketen kod değişmeden
   kalabilir.
-- **`AzureOpenAIClient` yerine `OpenAIClient`**: Bağlantı katmanında sağlayıcıya özgü
-  `Azure.AI.OpenAI` paketi yerine, OpenAI protokolünü konuşan `OpenAI` paketi kullanılıyor. Azure
-  kaynağının önünde OpenAI uyumlu bir `/openai/v1/` ucu bulunduğu için tek bir istemci tipi hem
-  Azure'a hem OpenAI'ye hem de aynı protokolü konuşan diğer sağlayıcılara (Ollama, vLLM, Groq…)
-  bağlanabiliyor. Soyutlama zaten `IChatClient` seviyesinde vardı; bu değişiklik **bağımlılığın
-  hangi noktadan kurulduğunu** iyileştiriyor: artık sağlayıcı değiştirmek kod değil, ortam
-  değişkeni değişikliği. Kimlik doğrulama API key ile (`ApiKeyCredential`) yapılıyor; keyless
-  (Microsoft Entra ID) geçişi bilinçli olarak Ders 4'e bırakıldı.
-- **`OpenAiV1Endpoint`'in ayarlar tipinde durması**: `OpenAIClient`, adresi `/openai/v1/` biçiminde
-  bekler; ortam değişkeni ise kaynağın kökünü tutar. Bu dönüşüm `AiClientFactory` içinde string
-  birleştirmesiyle yapılmak yerine `AzureOpenAiSettings` üzerinde hesaplanan bir property olarak
-  duruyor — endpoint semantiğinin sahibi ayarlar tipi, fabrikanın işi ise istemci kurmak. `Uri`'nin
-  göreli birleştirmesi taban adres `/` ile bitmezse son yol parçasını ezdiği için `FromEnvironment`
-  değeri normalize ediyor.
+- **Sağlayıcıya özgü istemci yerine `OpenAIClient`**: Bağlantı katmanında `Azure.AI.OpenAI` +
+  `AzureOpenAIClient` yerine, OpenAI protokolünü konuşan `OpenAI` paketi ve `OpenAIClient`
+  kullanılıyor. OpenAI'nin HTTP protokolü fiilî standart hâline geldiği için — Azure kaynağının
+  önünde OpenAI uyumlu bir `/openai/v1/` ucu var, Ollama/vLLM/Groq da aynı protokolü konuşuyor —
+  adres ve anahtar dışarıdan verildiğinde tek bir istemci tipi hepsine yetiyor. Soyutlama zaten
+  `IChatClient` seviyesinde vardı; bu değişiklik **bağımlılığın hangi noktadan kurulduğunu**
+  iyileştiriyor. Kimlik doğrulama API key ile (`ApiKeyCredential`) yapılıyor; keyless (Microsoft
+  Entra ID) geçişi bilinçli olarak Ders 4'e bırakıldı.
+- **İsimlendirmede sağlayıcı adı geçmemesi**: Tipler `AzureOpenAiSettings`/`AzureOpenAiDeployments`
+  değil, `AiProviderSettings`/`AiModels`; ortam değişkenleri `AZURE_OPENAI_*` değil, `AI_ENDPOINT`
+  ve `AI_API_KEY`. Gerekçe: bağlantı katmanını sağlayıcıdan bağımsız hâle getirip isimleri Azure'a
+  çivili bırakmak, sağlayıcı değiştirme maliyetini koddan isimlere kaydırmak olurdu — sağlayıcı
+  değişince kod çalışır ama her isim yalan söylemeye başlardı. **Hangi sağlayıcıya bağlanıldığı
+  bilgisi artık yalnızca ortam değişkenlerinin değerinde duruyor.**
+- **Endpoint'in tam adres olarak saklanması**: `AI_ENDPOINT`, kökü değil istemcinin doğrudan
+  kullanabileceği tam adresi tutar (Azure için `.../openai/v1/`, Ollama için
+  `http://localhost:11434/v1/`). Yol ekleme mantığı kodda tutulsaydı bu, sağlayıcıya özgü bir
+  bilginin koda sızması olurdu. `FromEnvironment` yalnızca sondaki `/` karakterini normalize eder.
 
 ## Çalıştırma
 
 Aşağıdaki ortam değişkenlerinin tanımlı olması gerekir:
 
 ```
-AZURE_OPENAI_ENDPOINT=<azure-openai-kaynak-endpoint-uri>
-AZURE_OPENAI_API_KEY=<azure-openai-api-key>
+AI_ENDPOINT=<sağlayıcının OpenAI uyumlu taban adresi>
+AI_API_KEY=<api anahtarı>
 ```
+
+Azure AI Foundry kaynağı için `AI_ENDPOINT`, kaynağın kökü değil OpenAI uyumlu ucu olmalıdır:
+`https://<kaynak-adi>.services.ai.azure.com/openai/v1/`. Kurulum adımları için
+[`docs/AZURE-KURULUM.md`](../../../docs/AZURE-KURULUM.md).
 
 Ardından proje klasöründe:
 

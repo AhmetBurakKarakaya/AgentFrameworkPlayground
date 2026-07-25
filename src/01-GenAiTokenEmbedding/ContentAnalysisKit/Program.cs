@@ -1,6 +1,6 @@
 // ContentAnalysisKit — Ders 1 (Token, Cost, Embedding) demo giriş noktası.
 // Bu dosya, üç modülü (TokenCost, Providers, Similarity) tek bir konsol akışında sırayla çalıştırır.
-// Ayarlar (AzureOpenAiSettings) ve factory (AiClientFactory) burada bir kez oluşturulur,
+// Ayarlar (AiProviderSettings) ve factory (AiClientFactory) burada bir kez oluşturulur,
 // tüm demo metotlarına parametre olarak geçirilir — her demo kendi client'ını kurmaz.
 
 using ContentAnalysisKit.Providers;
@@ -8,7 +8,7 @@ using ContentAnalysisKit.Similarity;
 using ContentAnalysisKit.TokenCost;
 using Microsoft.Extensions.AI;
 
-var settings = AzureOpenAiSettings.FromEnvironment();
+var settings = AiProviderSettings.FromEnvironment();
 var factory = new AiClientFactory(settings);
 
 
@@ -42,14 +42,14 @@ static void RunTokenCostDemo()
 }
 
 /// <summary>
-/// DEMO 2: Azure OpenAI chat deployment'ına basit bir mesaj gönderip yanıtı konsola yazar.
+/// DEMO 2: Yapılandırılmış chat modeline basit bir mesaj gönderip yanıtı konsola yazar.
 /// Provider-agnostic <see cref="IChatClient"/> soyutlaması üzerinden çalışır.
 /// </summary>
 /// <param name="factory">Chat client'ı oluşturmak için kullanılan factory.</param>
 static async Task RunChatDemo(AiClientFactory factory)
 {
     Console.WriteLine("────────────────────────────────");
-    Console.WriteLine("DEMO 2: Azure OpenAI Chat");
+    Console.WriteLine("DEMO 2: Chat");
     Console.WriteLine("────────────────────────────────");
 
     var chatClient = factory.CreateChatClient();
@@ -65,7 +65,7 @@ static async Task RunChatDemo(AiClientFactory factory)
 static async Task RunEmbeddingDemo(AiClientFactory factory)
 {
     Console.WriteLine("────────────────────────────────");
-    Console.WriteLine("DEMO 3: Azure OpenAI Embedding");
+    Console.WriteLine("DEMO 3: Embedding");
     Console.WriteLine("────────────────────────────────");
 
     var embeddingGenerator = factory.CreateEmbeddingGenerator();

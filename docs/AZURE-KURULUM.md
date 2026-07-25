@@ -95,22 +95,34 @@ kapsamındaysa (varsa) bu testler o kredi bitene kadar zaten faturasız kalır.
 - **Azure Portal:** kaynağın sayfasına dön, sol menüden `Keys and Endpoint`. `KEY 1`
   (ya da `KEY 2`) ve `Endpoint` değerlerini buradan kopyala.
 
-**Dikkat — hangi endpoint'i kullanacaksın:** Yeni (AI Foundry / "AIServices" türü)
-kaynaklarda deployment'ın kendi `Uç nokta` alanı bazen sonuna `/openai/v1/responses`
-gibi bir path ekliyor (yeni "Responses API" için). `AzureOpenAIClient` →
-`GetChatClient(...)` → `AsIChatClient()` kalıbı (REQUIRED.md'deki kalıp) bu path'i
-**kendisi ekliyor** — sen sadece kaynağın **base** URL'ini ver (path'siz, sonda `/`
-ile), yoksa path çakışıp hata alırsın. Base URL genelde
-`https://<kaynak-adi>.services.ai.azure.com/` formatında (embedding deployment'ının
-gösterdiği kısa hâli — path'li olanı değil, o kısa hâli kullan).
+**Dikkat — hangi endpoint'i kullanacaksın:** Projelerde sağlayıcıya özgü
+`AzureOpenAIClient` yerine, OpenAI protokolünü konuşan `OpenAIClient` kullanılıyor
+(gerekçesi: [`ContentAnalysisKit/README.md`](../src/01-GenAiTokenEmbedding/ContentAnalysisKit/README.md)
+→ "Önemli tasarım kararları"). Bu istemci adresi olduğu gibi kullanır, kendisi path
+eklemez — dolayısıyla ortam değişkenine kaynağın kökünü değil, **OpenAI uyumlu ucunu**
+yazman gerekir:
+
+```
+https://<kaynak-adi>.services.ai.azure.com/openai/v1/
+```
+
+Yani portaldan aldığın base URL'in (`https://<kaynak-adi>.services.ai.azure.com/`)
+sonuna `openai/v1/` eklenir. Deployment'ın `Uç nokta` alanında bazen görünen
+`/openai/v1/responses` gibi uzun hâli **kullanma** — o, farklı bir API'nin (Responses
+API) tam yolu.
 
 ## 6. Ortam Değişkeni Olarak Tanımlama (Windows)
+
+Değişken isimleri bilinçli olarak sağlayıcıdan bağımsız (`AI_*`, `AZURE_OPENAI_*` değil):
+hangi sağlayıcıya bağlanıldığı bilgisi kodda ve isimlerde değil, yalnızca bu değerlerde
+durur. Böylece OpenAI'ye ya da yerel bir modele (Ollama) geçmek kod değişikliği değil,
+bu iki satırı güncellemek demek.
 
 PowerShell'de (yönetici gerekmez):
 
 ```powershell
-[System.Environment]::SetEnvironmentVariable("AZURE_OPENAI_ENDPOINT", "https://<kaynak-adi>.services.ai.azure.com/", "User")
-[System.Environment]::SetEnvironmentVariable("AZURE_OPENAI_API_KEY", "<key-degeri>", "User")
+[System.Environment]::SetEnvironmentVariable("AI_ENDPOINT", "https://<kaynak-adi>.services.ai.azure.com/openai/v1/", "User")
+[System.Environment]::SetEnvironmentVariable("AI_API_KEY", "<key-degeri>", "User")
 ```
 
 Tanımladıktan sonra **Rider'ı tamamen kapatıp yeniden aç** — çalışan bir uygulama yeni
@@ -128,6 +140,7 @@ ortam değişkenlerini görmez.
 - **Kaynak grubu:** `rg-ahmetburakkarakaya-6704`
 - **Bölge:** East US
 - **Base endpoint:** `https://abk-ai-resource.services.ai.azure.com/`
+- **Kullanılan endpoint (`AI_ENDPOINT`):** `https://abk-ai-resource.services.ai.azure.com/openai/v1/`
 - **Sohbet deployment:** `gpt-5-mini` (deployment adı = model adı, GlobalStandard,
   50.000 TPM / 50 RPM sınırı) — ilk denenen `gpt-4o-mini` kota hatası verdi,
   `gpt-4.1-nano` deprecated çıktı, `gpt-5-mini` sorunsuz deploy oldu.

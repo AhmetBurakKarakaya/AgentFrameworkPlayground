@@ -71,16 +71,25 @@ gerekçeli olarak gözden geçirir, sonra bir sonraki parçaya geçilir.
   aynı teknik konuları farklı, gerçek hayattan bir senaryoya oturtuyoruz.
 - **Dil:** Kod ve tanımlayıcı isimleri İngilizce; README/REQUIRED içerikleri Türkçe
   (kursun kendi kuralıyla aynı).
-- **LLM sağlayıcısı:** Ders 1'den itibaren **Azure OpenAI** (`AZURE_OPENAI_ENDPOINT` +
-  `AZURE_OPENAI_API_KEY`) — Ahmet Azure'a üye olup kaynağını kurdu, maliyeti tek
-  yerden (Azure portal, bütçe uyarısı, deployment bazlı rate limit) kontrol edebilmek
-  için bunu tercih etti. Ucuz model kademeleri kullanılacak (sohbet için ör.
-  `gpt-4o-mini`/`gpt-4.1-nano`/`gpt-5-mini`, embedding için `text-embedding-3-small`).
-  API key ile kimlik doğrulama şimdilik yeterli; Microsoft Entra ID keyless auth'a
-  geçiş Ders 4'ün kendi konusu olduğu için bilinçli olarak oraya bırakıldı. Doğrudan
-  OpenAI (`OPENAI_API_KEY`) yolu fabrikada ikinci/opsiyonel seçenek olarak kalabilir
-  ama artık öncelikli değil. Kaynağı Portal üzerinden nasıl kurduğumuzun adım adım
-  notu `AZURE-KURULUM.md`'de — tekrar kurman gerekirse (yeni proje/ortam) oraya bak.
+- **LLM sağlayıcısı:** Ders 1'den itibaren **Azure AI Foundry** kaynağı kullanılıyor —
+  Ahmet Azure'a üye olup kaynağını kurdu, maliyeti tek yerden (Azure portal, bütçe
+  uyarısı, deployment bazlı rate limit) kontrol edebilmek için bunu tercih etti. Ucuz
+  model kademeleri kullanılıyor (sohbet `gpt-5-mini`, embedding
+  `text-embedding-3-small`). API key ile kimlik doğrulama şimdilik yeterli; Microsoft
+  Entra ID keyless auth'a geçiş Ders 4'ün kendi konusu olduğu için bilinçli olarak
+  oraya bırakıldı. Kaynağı Portal üzerinden nasıl kurduğumuzun adım adım notu
+  `AZURE-KURULUM.md`'de — tekrar kurman gerekirse (yeni proje/ortam) oraya bak.
+- **Bağlantı katmanı sağlayıcıdan bağımsız (Ders 2'de alınan karar):** Kodda
+  `AzureOpenAIClient`/`Azure.AI.OpenAI` **kullanılmıyor**; OpenAI protokolü fiilî
+  standart olduğu ve Azure kaynağın önünde OpenAI uyumlu bir `/openai/v1/` ucu sunduğu
+  için her yerde `OpenAI` paketindeki `OpenAIClient` kullanılıyor. Aynı gerekçeyle
+  **tip ve ortam değişkeni isimlerinde sağlayıcı adı geçmiyor**: `AiProviderSettings`,
+  `AiModels`, `AI_ENDPOINT`, `AI_API_KEY`. Hangi sağlayıcıya bağlanıldığı bilgisi
+  yalnızca `AI_ENDPOINT`'in değerinde durur (Azure için
+  `https://<kaynak>.services.ai.azure.com/openai/v1/`, Ollama için
+  `http://localhost:11434/v1/` gibi) — böylece sağlayıcı değiştirmek kod değil,
+  konfigürasyon değişikliği. Kursun kendi örnekleri de baştan sona `OpenAIClient`
+  kullanıyor.
 - **.NET sürümü:** `net10.0` (kurs da bunu kullanıyor).
 - **README yapısı (her ders):** önce **Konu Anlatımı**, sonra **Bizim Örneğimiz**
   (ne inşa ediyoruz, neden bu senaryo) — teoriyi anlamadan örneğe geçilmiyor.
