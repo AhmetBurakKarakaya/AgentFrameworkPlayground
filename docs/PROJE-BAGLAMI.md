@@ -16,20 +16,29 @@ senaryolarla uygulayarak öğrenmeyi pekiştirmek için kuruldu.
 
 ## Çalışma Yöntemi — ÇOK ÖNEMLİ, DEĞİŞTİRİLMEDEN UYULACAK
 
-**Claude hazır kod YAZMAZ, proje/çözüm dosyası oluşturmaz.** Daha önce bir kere tam
-çalışan referans kod yazılmıştı, Ahmet bunun öğrenme amacına ters düştüğünü belirtti —
-bir daha tekrarlanmayacak. Her ders için Claude'un hazırladığı şey sadece:
+> **2026-07 güncellemesi:** Aşağıdaki yöntem Ders 2'nin başında revize edildi. Eski hâli
+> (ders başına ayrı `README.md`/`REQUIRED.md` dokümanı + "Claude kesinlikle kod yazmaz")
+> Ders 1'de kullanıldı ama Ahmet canlı, checkpoint checkpoint mentorluğa geçmek istedi —
+> aşağıdaki güncel kurallar geçerli olan.
 
-1. `README.md` — dersin kavramlarının anlaşılır, kendi başına yeterli bir anlatımı.
-2. `REQUIRED.md` — adım adım yönlendirme: ne yapılacak, hangi sırayla, ipuçları,
-   API kalıplarını gösteren **küçük, izole örnek kod parçacıkları** (asla dersin
-   kendi projesinin tam hâli değil — sadece "böyle bir şey böyle kullanılır" düzeyinde),
-   her adım için kabul kriterleri.
+**Varsayılan olarak Ahmet kodu kendisi yazar; Claude örneklerle anlatır.** Ahmet henüz
+kod yazmayı öğrenen biri olduğu için Claude her checkpoint'te sadece "ne" ve "neden"i
+anlatmakla kalmaz, API'nin nasıl kullanıldığını gösteren **küçük, izole örnek kod
+parçacıkları** da gösterir (asla dersin/checkpoint'in tam çözümü değil — "böyle bir şey
+böyle kullanılır" düzeyinde). Ahmet bu örneklere bakarak kendi kodunu yazar ve paylaşır.
+**İstisna:** Ahmet açıkça "bunu sen yaz" derse, Claude o parçayı doğrudan yazabilir —
+bu artık yasak değil, ama varsayılan davranış değil, yalnızca Ahmet'in açık isteği
+üzerine devreye giriyor.
 
-Sonrasında **Ahmet kendi kodunu kendisi yazar.** Takıldığında Claude'dan ipucu ister
-(Claude direkt kod yazmaz, yönlendirir). Ahmet bitirdiğinde, birlikte kısa bir code
-review + refactor yapılır — bu döngünün son adımı budur. Referans/hazır çözüm klasörü
-bilinçli olarak YOK.
+**Ayrı ders dokümanı (README.md/REQUIRED.md) artık hazırlanmıyor.** Ders 1'de her ders
+için önceden `docs/<ders>/README.md` (konu anlatımı) + `REQUIRED.md` (adım adım
+yönlendirme) hazırlanıyordu; Ders 2'den itibaren bu adım atlanıyor — Claude kendi
+kendine planlayıp sohbet üzerinden, checkpoint checkpoint ilerliyor, önceden yazılı
+doküman üretmiyor. Ders bitip birlikte code review + refactor tamamlandığında ise,
+Ders 1'deki `ContentAnalysisKit/README.md` örneğindeki gibi, **proje klasörünün içine**
+"ne inşa edildi"yi özetleyen tek bir `README.md` yazılıyor (+ sınıflara XML doc
+comment/summary ekleniyor) — bu, dokümantasyon akışının artık tek kalıcı çıktısı.
+Referans/hazır çözüm klasörü bilinçli olarak YOK.
 
 **Anlatım stili — senior/junior mentorluk (Ahmet her seferinde hatırlatmak
 zorunda kalmasın diye buraya not edildi):** Claude bir senior developer, Ahmet bir
@@ -38,15 +47,12 @@ parçalara (checkpoint) böler; her parça için sadece "ne yapılacağını" de
 böyle yapılması gerektiğini de anlatır — sınıf/metot isim önerileri, tasarım
 tercihleri arasındaki trade-off'lar (SRP'nin doğru yorumu, guard clause/fail-fast,
 `decimal` vs `double`, static vs instance, klasör/namespace kararları gibi) somut
-gerekçelerle sunulur. Ahmet bu tasarımı onaylar ya da alternatif bir tercih belirtir,
-sonra kodu **kendisi yazar** ve paylaşır. Claude paylaşılan kodu hem çalışıp
-çalışmadığı (derleme hataları, kabul kriterleri) hem tasarım kalitesi açısından
-(isimlendirme, hata yönetimi, gereksiz/eksik karmaşıklık) gerekçeli olarak gözden
-geçirir, sonra bir sonraki parçaya geçilir. Tek istisna: Program.cs'teki, zaten
-yazılmış sınıfları çağırıp sonucu ekrana basan gibi **asıl öğrenme değeri taşımayan
-küçük glue/demo kodu** — Ahmet açıkça isterse Claude bunu yazabilir, ama bu istisna
-asıl mantık (algoritma, iş kuralı, tasarım) için geçerli değil, sadece
-görüntüleme/birleştirme gibi önemsiz kısımlar için.
+gerekçelerle sunulur, gerektiğinde yukarıdaki kurala uygun küçük örnek kod
+parçacıklarıyla desteklenir. Ahmet bu tasarımı onaylar ya da alternatif bir tercih
+belirtir, sonra kodu **kendisi yazar** (ya da açıkça isterse Claude yazar) ve paylaşır.
+Claude paylaşılan kodu hem çalışıp çalışmadığı (derleme hataları, kabul kriterleri) hem
+tasarım kalitesi açısından (isimlendirme, hata yönetimi, gereksiz/eksik karmaşıklık)
+gerekçeli olarak gözden geçirir, sonra bir sonraki parçaya geçilir.
 
 ## Genel Kararlar / Konvansiyonlar
 
@@ -65,16 +71,25 @@ görüntüleme/birleştirme gibi önemsiz kısımlar için.
   aynı teknik konuları farklı, gerçek hayattan bir senaryoya oturtuyoruz.
 - **Dil:** Kod ve tanımlayıcı isimleri İngilizce; README/REQUIRED içerikleri Türkçe
   (kursun kendi kuralıyla aynı).
-- **LLM sağlayıcısı:** Ders 1'den itibaren **Azure OpenAI** (`AZURE_OPENAI_ENDPOINT` +
-  `AZURE_OPENAI_API_KEY`) — Ahmet Azure'a üye olup kaynağını kurdu, maliyeti tek
-  yerden (Azure portal, bütçe uyarısı, deployment bazlı rate limit) kontrol edebilmek
-  için bunu tercih etti. Ucuz model kademeleri kullanılacak (sohbet için ör.
-  `gpt-4o-mini`/`gpt-4.1-nano`/`gpt-5-mini`, embedding için `text-embedding-3-small`).
-  API key ile kimlik doğrulama şimdilik yeterli; Microsoft Entra ID keyless auth'a
-  geçiş Ders 4'ün kendi konusu olduğu için bilinçli olarak oraya bırakıldı. Doğrudan
-  OpenAI (`OPENAI_API_KEY`) yolu fabrikada ikinci/opsiyonel seçenek olarak kalabilir
-  ama artık öncelikli değil. Kaynağı Portal üzerinden nasıl kurduğumuzun adım adım
-  notu `AZURE-KURULUM.md`'de — tekrar kurman gerekirse (yeni proje/ortam) oraya bak.
+- **LLM sağlayıcısı:** Ders 1'den itibaren **Azure AI Foundry** kaynağı kullanılıyor —
+  Ahmet Azure'a üye olup kaynağını kurdu, maliyeti tek yerden (Azure portal, bütçe
+  uyarısı, deployment bazlı rate limit) kontrol edebilmek için bunu tercih etti. Ucuz
+  model kademeleri kullanılıyor (sohbet `gpt-5-mini`, embedding
+  `text-embedding-3-small`). API key ile kimlik doğrulama şimdilik yeterli; Microsoft
+  Entra ID keyless auth'a geçiş Ders 4'ün kendi konusu olduğu için bilinçli olarak
+  oraya bırakıldı. Kaynağı Portal üzerinden nasıl kurduğumuzun adım adım notu
+  `AZURE-KURULUM.md`'de — tekrar kurman gerekirse (yeni proje/ortam) oraya bak.
+- **Bağlantı katmanı sağlayıcıdan bağımsız (Ders 2'de alınan karar):** Kodda
+  `AzureOpenAIClient`/`Azure.AI.OpenAI` **kullanılmıyor**; OpenAI protokolü fiilî
+  standart olduğu ve Azure kaynağın önünde OpenAI uyumlu bir `/openai/v1/` ucu sunduğu
+  için her yerde `OpenAI` paketindeki `OpenAIClient` kullanılıyor. Aynı gerekçeyle
+  **tip ve ortam değişkeni isimlerinde sağlayıcı adı geçmiyor**: `AiProviderSettings`,
+  `AiModels`, `AI_ENDPOINT`, `AI_API_KEY`. Hangi sağlayıcıya bağlanıldığı bilgisi
+  yalnızca `AI_ENDPOINT`'in değerinde durur (Azure için
+  `https://<kaynak>.services.ai.azure.com/openai/v1/`, Ollama için
+  `http://localhost:11434/v1/` gibi) — böylece sağlayıcı değiştirmek kod değil,
+  konfigürasyon değişikliği. Kursun kendi örnekleri de baştan sona `OpenAIClient`
+  kullanıyor.
 - **.NET sürümü:** `net10.0` (kurs da bunu kullanıyor).
 - **README yapısı (her ders):** önce **Konu Anlatımı**, sonra **Bizim Örneğimiz**
   (ne inşa ediyoruz, neden bu senaryo) — teoriyi anlamadan örneğe geçilmiyor.
@@ -105,18 +120,21 @@ büyümez.
 
 ## Yeni Bir Sohbette Devam Ederken (Claude için kısa kontrol listesi)
 
-1. Bu dosyayı (`docs/PROJE-BAGLAMI.md`) ve kök `README.md`'yi oku. Tüm dokümanlar
-   (bu dosya, `AZURE-KURULUM.md`, her dersin kendi `README.md` + `REQUIRED.md`'si)
-   `docs/` altında — dersinki kendi alt klasöründe (ör. `docs/01-GenAiTokenEmbedding/`).
-   İlgili kod projesi ise aynı isimli `src/` alt klasöründe, kendi proje adıyla (ör.
-   `src/01-GenAiTokenEmbedding/ContentAnalysisKit/`).
-2. Ahmet'e hangi derste/adımda olduğunu ve ne denediğini sor (dosyalardaki durum
+1. Bu dosyayı (`docs/PROJE-BAGLAMI.md`) ve kök `README.md`'yi oku. Kalıcı dokümantasyon
+   (bu dosya, `AZURE-KURULUM.md`, tamamlanmış derslerin kendi proje klasöründeki
+   `README.md`'si — ör. `src/01-GenAiTokenEmbedding/ContentAnalysisKit/README.md`) bu
+   şekilde konumlanıyor. Ders 2'den itibaren `docs/<ders>/` altında ayrı bir
+   `README.md`/`REQUIRED.md` **oluşturulmuyor** (bkz. "Çalışma Yöntemi").
+2. Ahmet'e hangi derste/checkpoint'te olduğunu ve ne denediğini sor (bu dosyadaki durum
    güncel olmayabilir — Ahmet Rider'da kod yazmış olabilir, buraya henüz yansımamış
-   olabilir).
+   olabilir; ayrıca hangi git branch'inde olduğunu da kontrol et).
 3. Ahmet "şu dersi bitirdim, bak/refactor et" derse: kodunu incele, code review moduna
-   geç — hazır kod önerisi yerine soru sorarak ve gerekçeli düzeltmeler göstererek
-   ilerle (kursun kendi "alıştırma" pekiştirme kuralıyla aynı ruh).
-4. Yeni bir derse başlanacaksa: önce o dersin `README.md` (konu anlatımı) +
-   `REQUIRED.md` (yönlendirme) dosyalarını, yukarıdaki konvansiyonlara uyumlu şekilde
-   hazırla — kod yazma.
-5. Hiçbir zaman tam çalışan bir proje/çözüm dosyası oluşturup ders klasörüne koyma.
+   geç — soru sorarak ve gerekçeli düzeltmeler göstererek ilerle; Ahmet açıkça
+   isterse düzeltmeyi doğrudan sen de yazabilirsin (bkz. "Çalışma Yöntemi").
+4. Yeni bir derse başlanacaksa: ayrı bir doküman hazırlama — kendi kendine kısa bir
+   checkpoint planı çıkar, Ahmet'le paylaş, onay alınca checkpoint checkpoint
+   ilerlemeye başla. Her yeni derste `NN-konu-slug` formatında (kebab-case) yeni bir
+   git branch'i öner ve o branch'e geç.
+5. Hiçbir zaman tam çalışan bir proje/çözüm dosyası oluşturup ders klasörüne koyma
+   (ayrı bir "referans çözüm" olarak — checkpoint içinde, Ahmet açıkça istediğinde
+   yazılan kod bunun dışında, bkz. "Çalışma Yöntemi").
