@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/docs/">
+    <File Path="docs/AZURE-KURULUM.md" />
+    <File Path="docs/PROJE-BAGLAMI.md" />
+  </Folder>
+  <Folder Name="/src/" />
+</Solution>
