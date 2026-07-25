@@ -30,7 +30,11 @@ internal static class AzureOpenAiDeployments
 /// sabitlerinden oluşturulur; böylece <see cref="AiClientFactory"/> gibi tüketiciler ortam değişkeni
 /// okuma detayıyla hiç ilgilenmez, hazır ve doğrulanmış bir <see cref="AzureOpenAiSettings"/> alır.
 /// </summary>
-/// <param name="Endpoint">Azure OpenAI kaynağının endpoint URI'si.</param>
+/// <param name="Endpoint">
+/// Azure OpenAI kaynağının kök endpoint URI'si (ör. <c>https://ornek.services.ai.azure.com/</c>).
+/// <see cref="FromEnvironment"/> bu değeri sonu daima <c>/</c> ile bitecek şekilde normalize eder;
+/// aksi hâlde <see cref="OpenAiV1Endpoint"/>'in göreli birleştirmesi yolun son parçasını ezerdi.
+/// </param>
 /// <param name="ApiKey">
 /// Azure OpenAI kaynağının API anahtarı. Asla loglanmamalı/console'a yazdırılmamalıdır — bu kural
 /// yoruma bırakılmayıp <see cref="PrintMembers"/> ile tip tarafından zorunlu kılınmıştır.
@@ -43,6 +47,14 @@ public sealed record AzureOpenAiSettings(
     string ChatDeployment,
     string EmbeddingDeployment)
 {
+    /// <summary>
+    /// Azure kaynağının OpenAI uyumlu (<c>/openai/v1/</c>) ucu. <c>OpenAIClient</c> istemcisi bu
+    /// biçimi bekler; <see cref="Endpoint"/> ise kaynağın kökünü tutar. İki adres arasındaki farkın
+    /// bilgisi burada, yani endpoint semantiğinin sahibi olan tipte durur — <see cref="AiClientFactory"/>
+    /// URL kurgusuyla uğraşmaz, hazır adresi kullanır.
+    /// </summary>
+    public Uri OpenAiV1Endpoint => new(Endpoint, "openai/v1/");
+
     /// <summary>
     /// Record'un otomatik ürettiği <see cref="ToString"/> çıktısını daraltır. Varsayılan davranış
     /// TÜM public property'leri bastığı için <c>Console.WriteLine(settings)</c> gibi masum görünen
@@ -101,7 +113,9 @@ public sealed record AzureOpenAiSettings(
         var apiKey = RequireEnv(EnvVarNames.AzureOpenAiApiKey);
 
         return new AzureOpenAiSettings(
-            Endpoint: new Uri(endpoint),
+            // Sondaki '/' garanti altına alınıyor: Uri'nin göreli birleştirmesi, taban adres '/' ile
+            // bitmiyorsa son yol parçasını ezer (bkz. OpenAiV1Endpoint).
+            Endpoint: new Uri(endpoint.TrimEnd('/') + "/"),
             ApiKey: apiKey,
             ChatDeployment: AzureOpenAiDeployments.Chat,
             EmbeddingDeployment: AzureOpenAiDeployments.Embedding);

@@ -69,8 +69,8 @@ sınıflara bölünmüş halde durur (bkz. [SOLID / SRP kararı](#önemli-tasar�
 |---|---|
 | `EnvVarNames` | Ortam değişkeni isimlerini (`AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_API_KEY`) sabitler. |
 | `AzureOpenAiDeployments` | Deployment isimlerini (`Chat`, `Embedding`) sabitler. |
-| `AzureOpenAiSettings` | Yukarıdaki ikisini birleştirip `FromEnvironment()` ile doğrulanmış, kullanıma hazır bir ayar nesnesi üretir. |
-| `AiClientFactory` | `AzureOpenAiSettings`'i constructor'dan alır, alttaki `AzureOpenAIClient`'ı bir kez kurar; `CreateChatClient()` ve `CreateEmbeddingGenerator()` ile `Microsoft.Extensions.AI` soyutlamalarını (`IChatClient`, `IEmbeddingGenerator<string, Embedding<float>>`) döner. |
+| `AzureOpenAiSettings` | Yukarıdaki ikisini birleştirip `FromEnvironment()` ile doğrulanmış, kullanıma hazır bir ayar nesnesi üretir. Ayrıca `OpenAiV1Endpoint` hesaplanan property'si ile kaynağın OpenAI uyumlu (`/openai/v1/`) adresini verir. |
+| `AiClientFactory` | `AzureOpenAiSettings`'i constructor'dan alır, alttaki `OpenAIClient`'ı bir kez kurar; `CreateChatClient()` ve `CreateEmbeddingGenerator()` ile `Microsoft.Extensions.AI` soyutlamalarını (`IChatClient`, `IEmbeddingGenerator<string, Embedding<float>>`) döner. |
 
 `AiClientFactory`, kendisine enjekte edilen `AzureOpenAiSettings` dışında hiçbir global/statik
 duruma bağımlı değil — bu, DI container olmadan da constructor injection prensibiyle çalışmanın bir
@@ -148,6 +148,20 @@ tekrar kullanılmayan kod parçaları (YAGNI: henüz ihtiyaç olmayan bir soyutl
   tiplerini değil `Microsoft.Extensions.AI`'ın `IChatClient`/`IEmbeddingGenerator<,>`
   soyutlamalarını kullanıyor — sağlayıcı (Azure/OpenAI/başka) değişse bile tüketen kod değişmeden
   kalabilir.
+- **`AzureOpenAIClient` yerine `OpenAIClient`**: Bağlantı katmanında sağlayıcıya özgü
+  `Azure.AI.OpenAI` paketi yerine, OpenAI protokolünü konuşan `OpenAI` paketi kullanılıyor. Azure
+  kaynağının önünde OpenAI uyumlu bir `/openai/v1/` ucu bulunduğu için tek bir istemci tipi hem
+  Azure'a hem OpenAI'ye hem de aynı protokolü konuşan diğer sağlayıcılara (Ollama, vLLM, Groq…)
+  bağlanabiliyor. Soyutlama zaten `IChatClient` seviyesinde vardı; bu değişiklik **bağımlılığın
+  hangi noktadan kurulduğunu** iyileştiriyor: artık sağlayıcı değiştirmek kod değil, ortam
+  değişkeni değişikliği. Kimlik doğrulama API key ile (`ApiKeyCredential`) yapılıyor; keyless
+  (Microsoft Entra ID) geçişi bilinçli olarak Ders 4'e bırakıldı.
+- **`OpenAiV1Endpoint`'in ayarlar tipinde durması**: `OpenAIClient`, adresi `/openai/v1/` biçiminde
+  bekler; ortam değişkeni ise kaynağın kökünü tutar. Bu dönüşüm `AiClientFactory` içinde string
+  birleştirmesiyle yapılmak yerine `AzureOpenAiSettings` üzerinde hesaplanan bir property olarak
+  duruyor — endpoint semantiğinin sahibi ayarlar tipi, fabrikanın işi ise istemci kurmak. `Uri`'nin
+  göreli birleştirmesi taban adres `/` ile bitmezse son yol parçasını ezdiği için `FromEnvironment`
+  değeri normalize ediyor.
 
 ## Çalıştırma
 
