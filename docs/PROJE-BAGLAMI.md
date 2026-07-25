@@ -33,6 +33,14 @@ bilinçli olarak YOK.
 
 ## Genel Kararlar / Konvansiyonlar
 
+- **Klasör yapısı:** Dokümantasyon (bu dosya, `AZURE-KURULUM.md`, her dersin kendi
+  `README.md` + `REQUIRED.md`'si) `docs/` altında, kod projeleri ise `src/` altında —
+  ayrı fiziksel klasörlerde tutuluyor. İkisi de aynı ders klasörü adını paylaşıyor
+  (ör. `docs/01-GenAiTokenEmbedding/` ↔ `src/01-GenAiTokenEmbedding/`), `src` tarafında
+  bu klasörün içinde asıl proje kendi adıyla duruyor (ör.
+  `src/01-GenAiTokenEmbedding/ContentAnalysisKit/`) — ders sayısı arttıkça hangi kodun
+  hangi dokümana karşılık geldiğini bir bakışta takip edebilmek için. Solution
+  Explorer'da da bu ayrım Solution Folder'larla yansıtılıyor.
 - **Solution adı:** `AgentFrameworkPlayground`, format `.slnx` (klasik `.sln` değil).
 - **Bağımsızlık:** Her ders projesi birbirinden bağımsız, sıfırdan kurulur
   ("kopyala-devam" YOK) — tekrar tekrar kurulum bilinçli, pekişme amaçlı.
@@ -80,9 +88,11 @@ büyümez.
 
 ## Yeni Bir Sohbette Devam Ederken (Claude için kısa kontrol listesi)
 
-1. Bu dosyayı (`docs/PROJE-BAGLAMI.md`) ve kök `README.md`'yi oku. Genel dokümanlar
-   (bu dosya, `AZURE-KURULUM.md`) `docs/` klasöründe; her dersin kendi `README.md` +
-   `REQUIRED.md`'si kendi ders klasöründe.
+1. Bu dosyayı (`docs/PROJE-BAGLAMI.md`) ve kök `README.md`'yi oku. Tüm dokümanlar
+   (bu dosya, `AZURE-KURULUM.md`, her dersin kendi `README.md` + `REQUIRED.md`'si)
+   `docs/` altında — dersinki kendi alt klasöründe (ör. `docs/01-GenAiTokenEmbedding/`).
+   İlgili kod projesi ise aynı isimli `src/` alt klasöründe, kendi proje adıyla (ör.
+   `src/01-GenAiTokenEmbedding/ContentAnalysisKit/`).
 2. Ahmet'e hangi derste/adımda olduğunu ve ne denediğini sor (dosyalardaki durum
    güncel olmayabilir — Ahmet Rider'da kod yazmış olabilir, buraya henüz yansımamış
    olabilir).

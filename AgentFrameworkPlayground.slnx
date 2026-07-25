@@ -4,4 +4,7 @@
     <File Path="docs/PROJE-BAGLAMI.md" />
   </Folder>
   <Folder Name="/src/" />
+  <Folder Name="/src/01-GenAiTokenEmbedding/">
+    <Project Path="src/01-GenAiTokenEmbedding/ContentAnalysisKit/ContentAnalysisKit.csproj" />
+  </Folder>
 </Solution>

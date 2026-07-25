@@ -10,14 +10,16 @@ orada tek yerde bulursun.
 
 ## Çalışma Yöntemi
 
-**Kodu Claude yazmıyor, ben yazıyorum.** Her ders klasöründe iki dosya var:
+**Kodu Claude yazmıyor, ben yazıyorum.** Dokümantasyon `docs/` altında, kod ise `src/`
+altında — ayrı tutuluyor. Her dersin `docs/<ders-klasörü>/` altında iki dosyası var:
 
 - `README.md` — dersin kavramlarının anlatımı (önce bunu oku, kavramları anlamadan
   koda geçme).
 - `REQUIRED.md` — adım adım yönlendirme: ne yapacağım, hangi sırayla, ipuçları, küçük
   örnek kod parçacıkları (API'nin nasıl kullanıldığını gösteren kalıplar — dersin tam
   çözümü DEĞİL). Kendi kodumu bu dosyayı okuyarak, anlayarak, neyi neden yaptığımı
-  bilerek kendim yazıyorum.
+  bilerek kendim yazıyorum. Karşılık gelen kod projesi ise aynı isimli `src/` alt
+  klasöründe, kendi proje adıyla (ör. `src/01-GenAiTokenEmbedding/ContentAnalysisKit/`).
 
 Takıldığımda Claude'a soruyorum, o bana ipucu veriyor (direkt kod yazmıyor). Bitirdiğimde
 birlikte kısa bir code review + refactor yapıyoruz — döngünün son adımı bu. Hazır bir
@@ -27,7 +29,7 @@ referans çözüm klasörü **yok**, bilinçli olarak.
 
 | # | Konu | Senaryo | Proje Tipi | Durum |
 |---|------|---------|------------|-------|
-| [01](01-GenAiTokenEmbedding/README.md) · [yönlendirme](01-GenAiTokenEmbedding/REQUIRED.md) | GenAI, Token, Embedding temelleri | İçerik Analiz Kiti — token/maliyet tahmini + embedding benzerlik arama + sağlayıcı bağımsız sağlık kontrolü | Konsol | Yönlendirme hazır, sıra sende |
+| [01](docs/01-GenAiTokenEmbedding/README.md) · [yönlendirme](docs/01-GenAiTokenEmbedding/REQUIRED.md) | GenAI, Token, Embedding temelleri | İçerik Analiz Kiti — token/maliyet tahmini + embedding benzerlik arama + sağlayıcı bağımsız sağlık kontrolü | Konsol | Yönlendirme hazır, sıra sende |
 | 02 | Agent'ın 3 sütunu, ReAct, prompt teknikleri | Toplantı Notu → Aksiyon Maddesi Ajanı | Konsol | Planlandı |
 | 03 | IChatClient derinlemesine, streaming, tool calling, structured output, minimal API | Müşteri Yorumu Triyaj API'si | Konsol + API | Planlandı |
 | 04 | .NET Aspire, OpenTelemetry, keyed services, native vector, semantic/hybrid search | Akıllı Kitap Öneri Servisi | API | Planlandı |
