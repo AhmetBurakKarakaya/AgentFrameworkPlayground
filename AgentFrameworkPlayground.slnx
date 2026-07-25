@@ -7,4 +7,7 @@
   <Folder Name="/src/01-GenAiTokenEmbedding/">
     <Project Path="src/01-GenAiTokenEmbedding/ContentAnalysisKit/ContentAnalysisKit.csproj" />
   </Folder>
+  <Folder Name="/src/02-AgentFundamentalsReAct/">
+    <Project Path="src/02-AgentFundamentalsReAct/ActionItemAgent/ActionItemAgent.csproj" />
+  </Folder>
 </Solution>
